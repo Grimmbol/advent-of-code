@@ -7,18 +7,54 @@ import gleam/string
 import simplifile
 
 pub fn main() {
-  echo "Solving day 1"
+  echo "Solving day 2"
 
-  let file_read = simplifile.read("./inputs/01/full_input.csv")
+  let file_read = simplifile.read("./inputs/02/test_input.csv")
 
-  let input_lines = case file_read {
-    Ok(contents) -> contents |> string.split("\n")
-    _ -> []
+  let raw_input = case file_read {
+    Ok(contents) -> contents
+    Error(error) -> {
+      echo error
+      ""
+    }
   }
-
-  let solution = solve_01b(input_lines)
+  
+  let input_lines = raw_input |> string.split("\n")
+ 
+  echo raw_input
+  
+  let solution = solve_02a(raw_input)
 
   io.println(solution |> int.to_string)
+}
+
+// How long does the robot move?
+pub fn solve_02a(input: String) -> Int {
+// The pattern is roygbv
+// Start by translating to offsets
+  let command_positions = input
+  |> string.to_graphemes()
+  |> list.map(fn(letter) {
+    case letter {
+      "r" -> 0
+      "o" -> 1
+      "y" -> 2
+      "g" -> 3
+      "b" -> 4
+      "v" -> 5
+      _ -> -1
+    }
+  })
+  |> echo
+  |> list.filter(fn(mapped_index) {
+    mapped_index != -1
+  })
+  |> echo
+  
+  
+  
+
+  0
 }
 
 // Find the three least common ids, and multiply
