@@ -36,17 +36,19 @@ pub type Command = String
 pub type Position = Int
 
 pub fn position_is_zero(position: Position) -> Bool {
-   position % 100 == 0
+   position == 0
+}
+
+pub fn get_updated_position(position: Position, movement: Int) {
+  {position + movement + 100} % 100
 }
 
 pub fn get_new_position(position: Position, command: Command) -> Position {
   case parse_command(command) {
-    #("L", length) -> {position - length}
-    #("R", length) -> {position + length}
-    #(_, _) -> {
-      echo "????"
-      position
-    }
+    #("L", length) -> get_updated_position(position, -{length % 100})
+    #("R", length) -> get_updated_position(position, {length % 100})
+    // Invalid commands are noops
+    #(_, _) ->  position
   }
 }
 
