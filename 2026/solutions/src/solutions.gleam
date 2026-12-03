@@ -29,52 +29,57 @@ pub fn main() {
   io.println(solution |> int.to_string)
 }
 
+pub fn solve_02b(input: String) -> String {
+  todo
+}
+
 // How long does the robot move?
 pub fn solve_02a(input: String) -> Int {
   // The pattern is roygbv
   // Start by translating to offsets
-  let command_positions =
-    input
-    |> string.to_graphemes()
-    |> list.map(fn(letter) {
-      case letter {
-        "r" -> 0
-        "o" -> 1
-        "y" -> 2
-        "g" -> 3
-        "b" -> 4
-        "v" -> 5
-        _ -> -1
+  let command_positions = input |> letters_to_indices
+
+  command_positions
+  |> list.fold(
+    // We allways start at red, position 0
+    from: 0,
+    with: get_distance,
+  )
+}
+
+fn letters_to_indices(letters: String) -> List(Int) {
+  letters
+  |> string.to_graphemes()
+  |> list.map(fn(letter) {
+    case letter {
+      "r" -> 0
+      "o" -> 1
+      "y" -> 2
+      "g" -> 3
+      "b" -> 4
+      "v" -> 5
+      _ -> -1
+    }
+  })
+  |> list.filter(fn(mapped_index) { mapped_index != -1 })
+}
+
+fn get_distance(position: Int, command: Int) {
+  let position_index = position |> int.modulo(6)
+
+  let distance_moved =
+    position_index
+    |> result.map(fn(index) { command - index })
+    |> result.map(fn(index) {
+      case index {
+        0 -> Ok(6)
+        _ -> index |> int.modulo(6)
       }
     })
-    |> echo
-    |> list.filter(fn(mapped_index) { mapped_index != -1 })
-    |> echo
+    |> result.flatten()
+    |> result.unwrap(0)
 
-    command_positions
-    |> list.fold(
-      // We allways start at red, position 0
-      from: 0,
-      with: fn(position, command) {
-        let position_index = position |> int.modulo(6)
-
-        let distance_moved =
-          position_index
-          |> result.map(fn(index) { command - index })
-          |> result.map(fn(index) {
-	    case index {
-	      0 -> Ok(6)
-	      _ -> index |> int.modulo(6) 
-	    }
-	      })
-	  |> result.flatten()
-	  |> result.unwrap(0)
-	  |> echo
-	
-        position + distance_moved
-
-      },
-    )
+  position + distance_moved
 }
 
 // Find the three least common ids, and multiply
