@@ -3,13 +3,14 @@ import gleam/io
 import gleam/dict
 import gleam/int
 import gleam/list
+import gleam/result
 import gleam/string
 import simplifile
 
 pub fn main() {
   echo "Solving day 2"
 
-  let file_read = simplifile.read("./inputs/02/test_input.csv")
+  let file_read = simplifile.read("./inputs/02/test_input_3.csv")
 
   let raw_input = case file_read {
     Ok(contents) -> contents
@@ -18,11 +19,11 @@ pub fn main() {
       ""
     }
   }
-  
+
   let input_lines = raw_input |> string.split("\n")
- 
+
   echo raw_input
-  
+
   let solution = solve_02a(raw_input)
 
   io.println(solution |> int.to_string)
@@ -30,31 +31,50 @@ pub fn main() {
 
 // How long does the robot move?
 pub fn solve_02a(input: String) -> Int {
-// The pattern is roygbv
-// Start by translating to offsets
-  let command_positions = input
-  |> string.to_graphemes()
-  |> list.map(fn(letter) {
-    case letter {
-      "r" -> 0
-      "o" -> 1
-      "y" -> 2
-      "g" -> 3
-      "b" -> 4
-      "v" -> 5
-      _ -> -1
-    }
-  })
-  |> echo
-  |> list.filter(fn(mapped_index) {
-    mapped_index != -1
-  })
-  |> echo
-  
-  
-  
+  // The pattern is roygbv
+  // Start by translating to offsets
+  let command_positions =
+    input
+    |> string.to_graphemes()
+    |> list.map(fn(letter) {
+      case letter {
+        "r" -> 0
+        "o" -> 1
+        "y" -> 2
+        "g" -> 3
+        "b" -> 4
+        "v" -> 5
+        _ -> -1
+      }
+    })
+    |> echo
+    |> list.filter(fn(mapped_index) { mapped_index != -1 })
+    |> echo
 
-  0
+    command_positions
+    |> list.fold(
+      // We allways start at red, position 0
+      from: 0,
+      with: fn(position, command) {
+        let position_index = position |> int.modulo(6)
+
+        let distance_moved =
+          position_index
+          |> result.map(fn(index) { command - index })
+          |> result.map(fn(index) {
+	    case index {
+	      0 -> Ok(6)
+	      _ -> index |> int.modulo(6) 
+	    }
+	      })
+	  |> result.flatten()
+	  |> result.unwrap(0)
+	  |> echo
+	
+        position + distance_moved
+
+      },
+    )
 }
 
 // Find the three least common ids, and multiply
@@ -64,8 +84,8 @@ pub fn solve_01b(input_lines: List(String)) -> Int {
     // Need to remove non-number ids
     |> list.filter(keeping: fn(id_string) {
       case int.parse(id_string) {
-	Ok(_) -> True
-	_ -> False
+        Ok(_) -> True
+        _ -> False
       }
     })
     |> list.fold(from: dict.new(), with: fn(recorded_occurences, id) {
