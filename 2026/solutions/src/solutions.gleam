@@ -10,7 +10,7 @@ import simplifile
 pub fn main() {
   echo "Solving day 2"
 
-  let file_read = simplifile.read("./inputs/02/test_input_3.csv")
+  let file_read = simplifile.read("./inputs/02/full_input_a.csv")
 
   let raw_input = case file_read {
     Ok(contents) -> contents
