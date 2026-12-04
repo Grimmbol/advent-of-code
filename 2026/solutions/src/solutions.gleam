@@ -21,14 +21,9 @@ pub fn main() {
   }
 
   //let input_lines = raw_input |> string.split("\n")
+  echo raw_input
 
-  //echo raw_input
-
-  let test_input = "roygbvroygbvroygbv"
-  echo test_input
-
-  //  let solved_order = solve_02b(raw_input)
-  let solved_order = solve_02b(test_input)
+  let solved_order = solve_02b(raw_input)
   echo solved_order
 
   let solution = solve_02a(solved_order)
@@ -51,7 +46,6 @@ pub fn solve_02b(input: String) -> String {
       #(occurences, command)
     })
 
-  echo counts
 
   // As we want to move as far as we can between command loops,
   // we  move to the farthest command from the current.
@@ -65,8 +59,6 @@ pub fn solve_02b(input: String) -> String {
     }
     _ -> []
   }
-
-  echo solution_plan
 
   // Dummy return while developing
   solution_plan |> plan_to_string
