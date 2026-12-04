@@ -24,7 +24,7 @@ pub fn main() {
 
   //echo raw_input
 
-  let test_input = "vrvbvg"
+  let test_input = "roygbvroygbvroygbv"
   echo test_input
 
   //  let solved_order = solve_02b(raw_input)
@@ -53,9 +53,9 @@ pub fn solve_02b(input: String) -> String {
 
   echo counts
 
-  // As we allways want to move as far as we can between command loops,
-  // we allways want to move to the farthest command. i.e., this means
-  // traversing the list in reverse
+  // As we want to move as far as we can between command loops,
+  // we  move to the farthest command from the current.
+  // This means traversing the list in reverse
 //(with the exception of the initial position 0, as we want to complete
 // looping here first)
   let solution_plan = case counts {
@@ -69,7 +69,20 @@ pub fn solve_02b(input: String) -> String {
   echo solution_plan
 
   // Dummy return while developing
-  "x"
+  solution_plan |> plan_to_string
+}
+
+fn plan_to_string(solution_plan: List(#(Int, Int))) -> String {
+  solution_plan |> list.fold(from: "", with: fn(so_far, plan_step){
+    let #(occurences, command) = plan_step
+    let command_letter = index_to_string(command)
+    let command_letters = command_letter
+    |> list.repeat(occurences)
+    |> string.concat
+
+    
+    so_far <> command_letters
+  })
 }
 
 fn count_occurences_of_position(
@@ -98,6 +111,18 @@ pub fn solve_02a(input: String) -> Int {
     with: get_distance,
   )
 }
+
+fn index_to_string(index: Int) -> String {
+  case index {
+    0 -> "r"
+    1 -> "o"
+    2 -> "y"
+    3 -> "g"
+    4 -> "b"
+    5 -> "v"
+    _ -> ""
+  }
+} 
 
 fn letters_to_indices(letters: String) -> List(Int) {
   letters
