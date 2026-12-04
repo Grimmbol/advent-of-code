@@ -8,7 +8,7 @@ import gleam/string
 import simplifile
 
 pub fn main() {
-  echo "Solving day 2"
+  echo "Solving day 2b"
 
   let file_read = simplifile.read("./inputs/02/full_input_a.csv")
 
@@ -20,17 +20,69 @@ pub fn main() {
     }
   }
 
-  let input_lines = raw_input |> string.split("\n")
+  //let input_lines = raw_input |> string.split("\n")
 
-  echo raw_input
+  //echo raw_input
 
-  let solution = solve_02a(raw_input)
+  let test_input = "vrvbvg"
+  echo test_input
+
+  //  let solved_order = solve_02b(raw_input)
+  let solved_order = solve_02b(test_input)
+  echo solved_order
+
+  let solution = solve_02a(solved_order)
 
   io.println(solution |> int.to_string)
 }
 
 pub fn solve_02b(input: String) -> String {
-  todo
+  // First, count all occurences
+
+  let command_positions = input |> letters_to_indices
+
+  let counts =
+    [0, 1, 2, 3, 4, 5]
+    |> list.map(fn(command) {
+      let occurences =
+        command_positions
+        |> count_occurences_of_position(command)
+
+      #(occurences, command)
+    })
+
+  echo counts
+
+  // As we allways want to move as far as we can between command loops,
+  // we allways want to move to the farthest command. i.e., this means
+  // traversing the list in reverse
+//(with the exception of the initial position 0, as we want to complete
+// looping here first)
+  let solution_plan = case counts {
+    [head, ..rest] -> {
+      let reversed_rest = list.reverse(rest)
+      [head, ..reversed_rest]
+    }
+    _ -> []
+  }
+
+  echo solution_plan
+
+  // Dummy return while developing
+  "x"
+}
+
+fn count_occurences_of_position(
+  command_positions: List(Int),
+  command_to_count: Int,
+) {
+  command_positions
+  |> list.fold(from: 0, with: fn(count, command) {
+    case command == command_to_count {
+      True -> count + 1
+      _ -> count
+    }
+  })
 }
 
 // How long does the robot move?
